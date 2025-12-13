@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+
+% Leave this alone
+\usepackage[final]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\title{Linguistic Patterns and Machine Learning in Identifying Fake Amazon Reviews}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+\author{Lily Yang \\
+  \texttt{ly345@cornell.edu} \\\And
+  Johnathan Wang \\
+  \texttt{jyw38@cornell.edu} \\ \And
+  Christine Chang \\
+  \texttt{cjc377@cornell.edu} \\ }
+
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This is the \LaTeX{} template for the INFO 3350 Final Project. It is adapted directly from the \href{https://github.com/acl-org/acl-style-files/}{*ACL Style Templates}. If you aren't familiar with \LaTeX{}, you might want to look at that repo to get some of the basics down. You should not modify the style or section titles in this template, but any other modifications are fair game. Your final writeup should include a short abstract in this section here, as well as an original title (replacing the ``Instructions...'' placeholder above). 
+\end{abstract}
+
+\section{Introduction}
+
+Online reviews play a central role in determining consumer behavior, especially when it comes to popular e-commerce platforms like Amazon. Consumers often turn to the opinions of past buyers as one of the main factors in determining whether the product is worth buying. However, companies can also exploit this feature and create fake or deceptive reviews using computer-generated help which propagates misinformation and poses a threat to consumer trust. Being able to identify these fake reviews is both a crucial and challenging problem, as deceptive content often copies the tone and stylistic patterns of real reviews to mislead and appear believable to consumers. This makes detection difficult by humans and even by many automated systems deployed today. 
+
+Prior research has showed that fake product reviews can significantly distort consumers' decision-making and erode trust in e-commerce platforms. Cao (2023) examines the impact of fake news in multiple stages of the consumer purchasing process, including demand cognition, looking for alternative plans, purchase decisions, and purchase behavior. The study demonstrates that deceptive reviews can falsely stimulate purchase desires, bias consumers towards certain products or sellers, and lead to false expectations and dissatisfaction when expectations are not met. These finding show that fake review affect more than individual purchasing outcomes as they damage the credibility of reputation systems that consumers often depend on to navigate online markets.
+
+Another study further reinforces the threat that fake reviews bring to trust and also that they harm efficiency and competition in the digital marketplace. According to J.M. Sahut et al. (2024) online reviews serve as a crucial factor in reputation-based e-commerce and significantly shapes consumers' purchase decisions while reducing information asymmetry and search costs. However, fake reviews undermine review credibility, distort competition, and consequentially impact both consumers and sellers. Recent findings emphasize that fake reviews are additionally becoming increasingly sophisticated, exploiting linguistic patterns, exaggeration, and generic review content in order to manipulate consumer perceptions. The work also highlights the growing need for automated, machine learning-based detection methods, especially as human readers become unable to identify deception. Our study seeks to supplement the goals of this study by focusing on computation identification of deceptive reviews through various machine learning methods by identifying linguistic and stylistic patterns that distinguish fake from genuine Amazon reviews.
+
+
+Building on these insights, our project focuses on these two primary research questions:
+
+\begin{enumerate}
+    \item How do fake and genuine Amazon reviews differ linguistically and stylistically, and can we model these differences computationally? 
+    \item What textual cues in reviews most strongly correlate with predicted “fakeness,” and how do these cues map onto human intuitions about trustworthy vs untrustworthy speech acts online? 
+\end{enumerate}
+
+We hypothesize that fake Amazon reviews exhibit distinctive linguistic and stylistic patterns (such as exaggerated sentiment, generic and repetitive descriptions, and fewer concrete, experiential details) that can be captured by computational models, and these same patterns largely overlap with the textual cues that human readers report using to judge whether a review is trustworthy or suspicious.
+
+\section{Data}
+
+For our research, our analysis relies on two complementary datasets. 
+
+\begin{enumerate}
+    \item Amazon Product Reviews (Mexwell, Kaggle)
+\end{enumerate}
+
+This dataset consists of 40k Amazon product reviews, 20k real reviews, and 20k computer-generated fake reviews and includes attributes: category, rating, label, and text. The data was found on Kaggle but is sourced from a research project that sampled real reviews from the publicly available Amazon Review Data (2018) dataset and generated fake reviews using a fine-tuned GPT-2 language model. The Amazon data was filtered to focus on the top 10 product categories with the most reviews e.g. Books, Electronics, etc. The fake reviews took the first five words of the sampled real reviews as prompts and generated the remainder, while preserving length and rating distributions across categories. While this dataset is substantial in size for training text classification models, there are some limitations we observed. First, the reviews are only accounting for the top 10 product categories. This means that we may not be able to generalize our models to less common products. Additionally, the fake reviews are generated by GPT-2, which was released in 2019 and therefore is outdated compared to newer models in use today and does not account for other language models, which may not fully capture the diversity of fake reviews that exist today.  Finally, since each fake review was generated based on a corresponding real review, they may inherit patterns, topics, or biases from the original reviews, which could limit their diversity and make them less representative of independently written fake reviews.
+    
+\begin{enumerate}
+    \item Amazon Product Reviews (Arham Rumi, Kaggle)
+\end{enumerate}
+
+This dataset contains 568k consumer reviews of various Amazon products. The dataset is publicly available and includes the following attributes: id, product id, user id, profile name, helpfulness numerator/denominator, score, time, summary, and text. These reviews were collected from Amazon and shared for research related-purposes. Limitations of the data are that there are a vast majority of reviews with a rating of 5, which may limit our ability to test our models ability to detet fake reviews in products with lower or middle ratings. Additionally, this dataset span roughly from 2004 to around 2012–2013, which means that the scope reviews we will test on will not be up to date with current trends, language, or stylistic cues present in more recent reviews and limit the temporal generaliabilty as a result. 
+
+\section{Methods}
+This is where you will describe the methods you use to analyze your data and test your hypothesis. You should describe your methods \textit{such that someone without access to your code could replicate your analysis}. This is easier said than done. I do not necessarily expect math here, and a more formal description is not always better. However, if your method is novel or not something we covered directly in class, it's up to you to sufficiently explain and justify your approach. If you have lots of moving parts, diagrams are great.  
+
+If you want to add an equation and reference it later, you can do this like so: 
+
+\begin{equation}\label{eq:example}
+    h = \sigma(\mathbf{W}x + b)    
+\end{equation}
+
+Now I can reference it as Equation \ref{eq:example}.
+
+\vspace{1cm} 
+
+Our approach combines preprocessing, feature extraction, as well as various modeling methods to construct the best-performing model to detect fake reviews and analyze linguistic patterns. We believe that artificial reviews can be detected by distinctive linguistic and stylistic patterns, which validates these methods to analyze the data. Our work progresses in the form of three main stages: data preprocessing, feature extraction and selection, and model training and evaluation.
+
+Data Preprocessing: We first preprocessed the review data to ensure that consistency is help across both datasets and to reduce noise. The column names in both datasets were standardized, then relevant text fields were merged so that there was a single column for the reviews. Reviews that had missing values or duplicate entries were removed, as well as reviews shorter than 30 characters so that we could exclude content with low-information. Rating values were normalized across datasets, and for the labeled dataset we converted authenticity labels into a binary is_fake variable indicating whether a review was real or generated.
+
+Next we extracted both lexical and stylistic features from the review text to capture different dimensions of linguistic variable present in our data. Lexical features were represented using frequency-inverse document frequency (TF-IDF) vectors computed over tokenized review text with common stopwords removed. This representation showed terms that are distinctive within individual reviews relative to the overall corpus and captured distinct language commonly associated with deceptive reviews. In additional to the lexical content we trained ton, we also extracted stylometic features using spaCy by computing the distribution of part-of-speech (POS) tags, including nouns, verbs, adjectives, adverbs, and pronouns. These features were used in an attempt to captures structural and stylistic differences that fake reviews may have that distinguish them from genuine ones. To reduce dimensionality and narrow our focus to the most informative feature, we applied mutual information–based feature selection to identify the top 300 TF-IDF features most predictive of review authenticity.
+
+For modeling, we trained a Logistic Regression classifier on the labeled dataset using both TF-IDF and POS-based feature representations. Model performance was evaluated using 5-fold cross validation to ensure our model was robust and also to reduce the variance caused by train-test splits. 
+
+In addition to the predictive evaluation, we conducted exploratory data analysis to examine differences that exist in review lengths, rating distributions, and frequently occurring terms in fake vs genuine reviews. These analyses were performed to provide insights into the linguistic cues we found in fake content and compare them to the quantitative model's results.
+
+\section{Results}
+This is where you will tell (and show) us what you found with your analysis: what did you find, and how did you find it? 
+
+This section must include figures generated using Seaborn, Matplotlib, or similar. These figures should be clear (axes and legends labeled, legible color scheme, appropriate font size). All figures should include an informative caption. Be sure to include confidence intervals or other measures of statistical significance/uncertainty where appropriate. For an example of how to format figures in this \LaTeX{} template, see Figure \ref{fig:experiments} and Figure \ref{fig:sidebyside}.
+
+\vspace{1cm} 
+
+Labeled Dataset Analysis:
+After preprocessing and cleaning, the labeled fake-reveiw dataset consisted of 40,410 reviews in total, evenly split between fake and genuine labels. Reviews had multiple product categories and were found to be strongly skewed toward high ratings (the mean rating is 4.26). This pattern aligns with the intuition that deceptive reviews often are designed with the intention of inflating product evaluations to increase consumer desirability. 
+
+We found that fake reviews were shorter on average than genuine reviews in our labeled dataset and that genuine reviews also exhibited greater variance in length. The mean characters of fake reviews was approximately 305 characters, while that of real ones was 397, suggesting that deceptive reviews tend to provide less detail or concrete information about product experience and are have less variability than real ones.
+
+ADD BOXPLOT AND HISTOGRAM
+
+Lexical/Stylistic Differences:
+Exploratory lexical analysis highlighted differences in common word usage between fake and real reviews. After filtering out stop words, we found that the most frequent words in the fake reviews consisted of generic evaluative language like "great," "good," and "love," where real reviews showed words that were random or contextual (e.g. references to usage, comparison, or time) 
+
+Stylistic analysis using POS featured additionally revealed systematic differences. The Logistic regression coefficients indicated that adjective and pronoun usage are positively associated with fake reviews, while verbs, adverbs, and nouns are negatively associated, suggesting fake review often rely on subjective evaluation and language that refers to oneself and less on concrete actions and specific objects. 
+
+Model Performance Comparison: 
+
+We evaluated multiple feature representation using Logistic Regression with 5-fold cross-validation. A model using POS achieved an accuracy of approximately 66 percent, indicating that stylistic cues alone provide a decent but limited signal for deceptive text.
+
+In contrast, a logistic regression model using TF-IDF features was found to outperform that using POS. The TF-IDF model achieved cross-validated accuracy of approximately 90 percent, demonstrating that word-level patterns are highly informative for distinguishing fake from genuine reviews.
+
+(going to hold off on this since we may add more models)
+
+\section{Discussion}
+The Discussion section is for tying everything together: what does it all mean? Do your results support your hypothesis? Why or why not?
+
+\section{Limitations}
+What are the limitations of your study? You don't need to sell your results short, but you should acknowledge to what extent your findings are limited by your methods, data, model scale, etc. Include an acknowledgment and description of any AI usage in this section. You should have at least one paragraph here. 
+
+ 
+
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{example-image-golden}
+  \caption{A figure with a caption that runs for more than one line.}
+  \label{fig:experiments}
+\end{figure}
+
+\begin{figure*}[ht]
+  \includegraphics[width=0.48\linewidth]{example-image-a} \hfill
+  \includegraphics[width=0.48\linewidth]{example-image-b}
+  \caption {A minimal working example to demonstrate how to place
+    two images side-by-side.}
+  \label{fig:sidebyside}
+\end{figure*}
+
+\section*{Acknowledgments}
+You don't need an Acknowledgements section (though you are welcome to include one!). Because I have directly adapted this template from the *ACL style files, I have included the original acknowledgments from the source template below: 
+
+The original document has been adapted
+by Steven Bethard, Ryan Cotterell and Rui Yan
+from the instructions for earlier ACL and NAACL proceedings, including those for
+ACL 2019 by Douwe Kiela and Ivan Vuli\'{c},
+NAACL 2019 by Stephanie Lukin and Alla Roskovskaya,
+ACL 2018 by Shay Cohen, Kevin Gimpel, and Wei Lu,
+NAACL 2018 by Margaret Mitchell and Stephanie Lukin,
+Bib\TeX{} suggestions for (NA)ACL 2017/2018 from Jason Eisner,
+ACL 2017 by Dan Gildea and Min-Yen Kan,
+NAACL 2017 by Margaret Mitchell,
+ACL 2012 by Maggie Li and Michael White,
+ACL 2010 by Jing-Shin Chang and Philipp Koehn,
+ACL 2008 by Johanna D. Moore, Simone Teufel, James Allan, and Sadaoki Furui,
+ACL 2005 by Hwee Tou Ng and Kemal Oflazer,
+ACL 2002 by Eugene Charniak and Dekang Lin,
+and earlier ACL and EACL formats written by several people, including
+John Chen, Henry S. Thompson and Donald Walker.
+
+\bibliography{custom}
+
+https://www.researchgate.net/publication/369430148_The_Impact_of_Fake_Reviews_of_Online_Goods_on_Consumers
+
+https://www.sciencedirect.com/science/article/pii/S0148296324000766 
+
+\appendix
+
+
+
+
+
+
+\section{Appendix}
+\label{sec:appendix}
+You don't need an Appendix, but this is where you could include extra information, supplementary figures, or additional equations that supplement the main body of the project writeup. You should not include anything in the Appendix that is strictly necessary for the reader to see/read in order to understand your paper. When submitting a paper for review, it is often the case that the reviewers are not required to read the Appendix. 
+
+Since there is no strict length requirement or limit for the final project, there isn't much reason to include an Appendix, \textit{unless} you want to describe something that doesn't fit into the narrative flow of the rest of the writeup.
+
+\begin{table*}
+  \centering
+  \begin{tabular}{lll}
+    \hline
+    \textbf{Output}           & \textbf{natbib command} & \textbf{ACL only command} \\
+    \hline
+    \citep{Gusfield:97}       & \verb|\citep|           &                           \\
+    \citealp{Gusfield:97}     & \verb|\citealp|         &                           \\
+    \citet{Gusfield:97}       & \verb|\citet|           &                           \\
+    \citeyearpar{Gusfield:97} & \verb|\citeyearpar|     &                           \\
+    \citeposs{Gusfield:97}    &                         & \verb|\citeposs|          \\
+    \hline
+  \end{tabular}
+  \caption{\label{citation-guide}
+    This is an example of how you can create a table. It shows citation commands supported by the style file.
+    The style is based on the natbib package and supports all natbib citation commands.
+    See the original *ACL template for more information.
+  }
+  \end{table*}
+
+\subsection{A note on references}
+You should cite any papers, datasets, blogs, websites, models, GitHub repos, books, ANYTHING that you rely on to complete this project. When in doubt, cite! Obviously, failure to appropriately cite work (or any plagiarism) will constitute an academic integrity violation. 
+
+To cite something, create an entry for the work in the \texttt{custom.bib} file. Then, you can reference it using one of the commands given in Table \ref{citation-guide} included here. Consider the difference between citing a paper in this way \citep{Gusfield:97}, versus saying something like ``\citet{Gusfield:97} has shown that...''. If you add and cite your references correctly, the template will automatically create a bibliography for you. 
+
+\end{document}
